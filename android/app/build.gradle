@@ -37,7 +37,12 @@ android {
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            // PRs compile the real Release variant without a signing key; only the protected release job signs and publishes it.
+            if (System.getenv('ANDROID_RELEASE_KEYSTORE_FILE')) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig null
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

@@ -32,6 +32,12 @@ jobs:
         run: node --test tests/*.test.cjs
       - name: Synchroniser Android
         run: npm run sync
+      - name: Compiler Release API29 non signée pour contrôle CI (aucun artefact)
+        if: github.event_name == 'pull_request'
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleApi29Release
 
   release-api29:
     if: github.event_name != 'pull_request'
