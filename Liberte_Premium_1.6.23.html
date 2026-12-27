@@ -3531,17 +3531,71 @@ const licenseStatus=()=>byId('afLicenseStatus');
 const loadLicense=()=>{try{return JSON.parse(localStorage.getItem(LICENSE_STORE)||'{}')}catch{return {}}};
 const saveLicense=x=>localStorage.setItem(LICENSE_STORE,JSON.stringify(x));
 let installationId=localStorage.getItem('liberte-install-id');if(!installationId){installationId=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('liberte-install-id',installationId)}
-const licenseFetch=async(path,data)=>{const r=await fetch(LICENSE_API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Service licence indisponible ('+r.status+').');return j};
+const licenseFetch=async(path,data)=>{const r=await fetch(LICENSE_API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok){const e=Error(j.error||'Service licence indisponible ('+r.status+').');e.status=r.status;throw e}return j};
 const decode64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
 async function verifyLicense(proof){if(!proof?.token||!proof?.publicKey)return{valid:false};const p=proof.token.split('.');if(p.length!==2)return{valid:false};let claims;try{claims=JSON.parse(new TextDecoder().decode(decode64(p[0])));const k=await crypto.subtle.importKey('jwk',proof.publicKey,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,decode64(p[1]),new TextEncoder().encode(p[0])))return{valid:false};const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(installationId)));const hex=[...hash].map(x=>x.toString(16).padStart(2,'0')).join('');if(![PRODUCT_ID,'LIBERTE-V1'].includes(claims.app)||claims.install!==hex)return{valid:false};if(claims.exp&&Date.parse(claims.exp)<=Date.now())return{valid:false,expired:true};return{valid:true,claims}}catch{return{valid:false}}}
 let licenseLocked=false;
-function setLicenseGate(show){licenseLocked=show;let gate=byId('liberteLicenseGate');if(show&&!gate){gate=document.createElement('div');gate.id='liberteLicenseGate';gate.innerHTML='<div class="gate-card"><div class="eyebrow">LICENCE LIBERTÉ</div><h2>Active ton accès</h2><p class="muted">Ton essai est terminé ou ta licence doit être renouvelée. Les données locales restent conservées.</p><div class="field"><label for="afLicensePlanGate">Choisir une formule</label><select id="afLicensePlanGate"><option value="monthly">Mensuelle</option><option value="annual">Annuelle</option><option value="lifetime">À vie</option></select></div><div class="af-integration-actions"><button type="button" class="btn ghost" id="afLicensePurchaseGate">Demander cette formule</button></div><div class="field"><label for="afLicenseCodeGate">Code de licence</label><input id="afLicenseCodeGate" autocomplete="off" placeholder="APF-XXXXX-XXXXX-XXXXX"></div><div class="af-integration-actions"><button class="btn primary" id="afLicenseActivateGate">Activer la licence</button><button class="btn ghost" id="afLicenseGateClose">Continuer hors ligne</button></div><p id="afLicenseGateStatus" class="muted" role="status"></p></div>';document.body.append(gate);const plan=byId('afLicensePlanGate');plan.value=localStorage.getItem(LICENSE_PLAN_KEY)||'monthly';plan.onchange=()=>{localStorage.setItem(LICENSE_PLAN_KEY,plan.value);if(byId('afLicensePlan'))byId('afLicensePlan').value=plan.value};byId('afLicensePurchaseGate').onclick=()=>openLicenseRequest(plan.value);byId('afLicenseActivateGate').onclick=()=>activateLicense(byId('afLicenseCodeGate').value,byId('afLicenseGateStatus'));byId('afLicenseGateClose').onclick=()=>{gate.hidden=true;licenseLocked=false}}
+function setLicenseGate(show){licenseLocked=show;let gate=byId('liberteLicenseGate');if(show&&!gate){gate=document.createElement('div');gate.id='liberteLicenseGate';gate.innerHTML='<div class="gate-card"><div class="eyebrow">LICENCE LIBERTÉ</div><h2>Active ton accès</h2><p class="muted">Ton essai est terminé ou ta licence doit être renouvelée. Les données locales restent conservées.</p><div class="field"><label for="afLicensePlanGate">Choisir une formule</label><select id="afLicensePlanGate"><option value="monthly">Mensuelle</option><option value="annual">Annuelle</option><option value="lifetime">À vie</option></select></div><div class="af-integration-actions"><button type="button" class="btn ghost" id="afLicensePurchaseGate">Demander cette formule</button></div><div class="field"><label for="afLicenseCodeGate">Code de licence</label><input id="afLicenseCodeGate" autocomplete="off" placeholder="APF-XXXXX-XXXXX-XXXXX"></div><div class="af-integration-actions"><button class="btn primary" id="afLicenseActivateGate">Activer la licence</button><button type="button" class="btn secondary" id="afLicenseGateBackup">Exporter mes données</button></div><p id="afLicenseGateStatus" class="muted" role="status"></p></div>';document.body.append(gate);const plan=byId('afLicensePlanGate');plan.value=localStorage.getItem(LICENSE_PLAN_KEY)||'monthly';plan.onchange=()=>{localStorage.setItem(LICENSE_PLAN_KEY,plan.value);if(byId('afLicensePlan'))byId('afLicensePlan').value=plan.value};byId('afLicensePurchaseGate').onclick=()=>openLicenseRequest(plan.value);byId('afLicenseActivateGate').onclick=()=>activateLicense(byId('afLicenseCodeGate').value,byId('afLicenseGateStatus'));byId('afLicenseGateBackup').onclick=()=>{const backup=byId('saveBackupLocalBtn')||byId('backupBtn');if(backup)backup.click();else byId('afLicenseGateStatus').textContent='Export indisponible. Contacte le support pour récupérer tes données.'}}
  if(gate)gate.hidden=!show;}
 async function acceptLicense(result,kind){const proof={token:result.token,publicKey:result.publicKey,kind,expiresAt:result.expiresAt||(()=>{try{return JSON.parse(new TextDecoder().decode(decode64(result.token.split('.')[0]))).exp||null}catch{return null}})(),lastChecked:Date.now()};saveLicense(proof);licenseAccessActive=true;setLicenseGate(false);if(licenseStatus())licenseStatus().textContent=kind==='trial'?'Essai de 7 jours (168 h) actif. Le contrôle fonctionne hors ligne avec une preuve signée.':'Licence activée. Vérification automatique de l’accès Cloud…';updateCloudButtons?.();initializeCloud?.();}
 async function activateLicense(code,status=licenseStatus()){if(!code?.trim()){if(status)status.textContent='Saisis ton code de licence.';return}try{const r=await licenseFetch('/v1/activate',{productId:PRODUCT_ID,code:code.trim(),installationId});await acceptLicense(r,'license')}catch(e){if(status)status.textContent=e.message;if(byId('afLicenseGateStatus'))byId('afLicenseGateStatus').textContent=e.message}}
-async function checkLicense(){let proof=loadLicense();if(proof.token){const local=await verifyLicense(proof);if(local.valid){licenseAccessActive=true;updateCloudButtons?.();if(navigator.onLine)initializeCloud?.();if(licenseStatus())licenseStatus().textContent=(proof.kind==='trial'?'Essai actif':'Licence active')+(proof.expiresAt?' · expire '+new Date(proof.expiresAt).toLocaleString():'')+' · utilisation hors ligne autorisée.';if(navigator.onLine&&Date.now()-(proof.lastChecked||0)>24*3600000){try{const r=await licenseFetch('/v1/status',{productId:local.claims.app,token:proof.token,installationId});if(r.active){proof.lastChecked=Date.now();saveLicense(proof)}else{licenseAccessActive=false;updateCloudButtons?.();setLicenseGate(true);if(licenseStatus())licenseStatus().textContent=r.error||'Licence inactive.'}}catch(e){if(licenseStatus())licenseStatus().textContent='Vérification en ligne reportée; preuve locale valide. '+e.message}}return}if(local.expired){licenseAccessActive=false;updateCloudButtons?.();setLicenseGate(true);if(licenseStatus())licenseStatus().textContent='Essai ou licence expiré. Saisis un code valide.';return}licenseAccessActive=false;updateCloudButtons?.();proof={}}
- if(!navigator.onLine){if(licenseStatus())licenseStatus().textContent='Hors ligne : utilisation locale disponible. L’essai démarre à la première connexion.';return}
- try{const c=await fetch(LICENSE_API+'/v1/config');if(!c.ok)throw Error('Configuration du service indisponible.');const cfg=await c.json();const r=await licenseFetch('/v1/trial',{productId:PRODUCT_ID,installationId});r.publicKey=r.publicKey||cfg.publicKey;await acceptLicense(r,'trial')}catch(e){if(licenseStatus())licenseStatus().textContent='Le service licence n’a pas validé le produit '+PRODUCT_ID+' : '+e.message+' Les données restent accessibles. Vérifie que le produit '+PRODUCT_ID+' est enregistré et actif dans AppForge Studio.'}
+let licenseCheckInProgress=false;
+async function checkLicense(){
+ if(licenseCheckInProgress)return;
+ licenseCheckInProgress=true;
+ try{
+  const proof=loadLicense();
+  if(proof.token){
+   const local=await verifyLicense(proof);
+   if(local.valid){
+    if(navigator.onLine){
+     try{
+      const result=await licenseFetch('/v1/status',{productId:local.claims.app,token:proof.token,installationId});
+      if(!result.active){
+       licenseAccessActive=false;cloudToken='';cloudTokenExpiresAt=0;
+       updateCloudButtons?.();setLicenseGate(true);
+       if(licenseStatus())licenseStatus().textContent=result.error||'Licence inactive ou révoquée. Réactive ton accès.';
+       return;
+      }
+      proof.lastChecked=Date.now();saveLicense(proof);
+     }catch(error){
+      if([401,403,404].includes(error.status)){
+       licenseAccessActive=false;cloudToken='';cloudTokenExpiresAt=0;
+       updateCloudButtons?.();setLicenseGate(true);
+       if(licenseStatus())licenseStatus().textContent=error.message||'Licence inactive ou révoquée. Réactive ton accès.';
+       return;
+      }
+      if(licenseStatus())licenseStatus().textContent='Serveur indisponible : preuve locale valide, utilisation hors ligne autorisée. '+error.message;
+     }
+    }
+    licenseAccessActive=true;setLicenseGate(false);updateCloudButtons?.();
+    if(navigator.onLine)initializeCloud?.();
+    if(licenseStatus())licenseStatus().textContent=(proof.kind==='trial'?'Essai actif':'Licence active')+(proof.expiresAt?' · expire '+new Date(proof.expiresAt).toLocaleString():'')+(navigator.onLine?' · vérifiée auprès du serveur.':' · preuve locale valide, hors ligne.');
+    return;
+   }
+   if(local.expired){
+    licenseAccessActive=false;cloudToken='';cloudTokenExpiresAt=0;
+    updateCloudButtons?.();setLicenseGate(true);
+    if(licenseStatus())licenseStatus().textContent='Essai ou licence expiré. Exporte tes données ou saisis un code valide.';
+    return;
+   }
+   licenseAccessActive=false;cloudToken='';cloudTokenExpiresAt=0;updateCloudButtons?.();
+  }
+  if(!navigator.onLine){
+   if(licenseStatus())licenseStatus().textContent='Hors ligne : aucune preuve de licence valide sur cet appareil. Les données locales restent conservées.';
+   return;
+  }
+  try{
+   const config=await fetch(LICENSE_API+'/v1/config');
+   if(!config.ok)throw Error('Configuration du service indisponible.');
+   const cfg=await config.json();
+   const trial=await licenseFetch('/v1/trial',{productId:PRODUCT_ID,installationId});
+   trial.publicKey=trial.publicKey||cfg.publicKey;
+   await acceptLicense(trial,'trial');
+  }catch(error){
+   if(licenseStatus())licenseStatus().textContent='Le service licence n’a pas validé le produit '+PRODUCT_ID+' : '+error.message+' Les données locales sont conservées. Vérifie que le produit '+PRODUCT_ID+' est enregistré et actif dans AppForge Studio.';
+  }
+ }finally{licenseCheckInProgress=false;}
 }
 
 // License and Cloudflare controls in Réglages.
@@ -3579,7 +3633,7 @@ window.addEventListener('online',()=>{if(licenseAccessActive)cloudStatus('Résea
 let lastAutoBio=0;
 function autoBioOnResume(){const overlay=byId('pinOverlay'),button=byId('biometricUnlock');if(!state.security?.biometricEnabled||!nativeAndroid()||!overlay||overlay.classList.contains('hidden')||overlay.style.display==='none')return;const now=Date.now();if(now-lastAutoBio<2500)return;lastAutoBio=now;byId('biometricStatus').textContent='Déverrouillage biométrique en cours…';setTimeout(()=>{if(document.visibilityState==='visible'&&!overlay.classList.contains('hidden')&&button&&!button.disabled)button.click()},350)}
 if(typeof window.showPinLock==='function'){const original=window.showPinLock;window.showPinLock=function(attempt){return original(document.visibilityState==='hidden'?false:!!attempt)}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')autoBioOnResume()});window.addEventListener('focus',autoBioOnResume);window.addEventListener('pageshow',autoBioOnResume);setTimeout(autoBioOnResume,900);
+let lastLicenseResumeCheck=0;function recheckLicenseOnResume(){if(document.visibilityState!=='visible'||!navigator.onLine)return;const now=Date.now();if(now-lastLicenseResumeCheck<3000)return;lastLicenseResumeCheck=now;checkLicense()}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){autoBioOnResume();recheckLicenseOnResume()}});window.addEventListener('focus',()=>{autoBioOnResume();recheckLicenseOnResume()});window.addEventListener('pageshow',()=>{autoBioOnResume();recheckLicenseOnResume()});setTimeout(autoBioOnResume,900);
 
 checkLicense();
 })();</script>

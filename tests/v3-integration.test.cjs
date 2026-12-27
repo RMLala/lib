@@ -70,3 +70,16 @@ test('Liberté V3: version, API29-only delivery, 168-hour trial and four-digit P
     assert.ok(html.includes('!/^\\d{4}$/.test(a)'),p+': new PIN must be exactly four digits');
   }
 });
+
+test('Expired or revoked licence stays locked with data export only and is revalidated on resume',()=>{
+ for(const p of htmlPaths){
+  const html=read(p);
+  assert.match(html,/afLicenseGateBackup/);
+  assert.match(html,/saveBackupLocalBtn/);
+  assert.doesNotMatch(html,/afLicenseGateClose|Continuer hors ligne/);
+  assert.match(html,/\/v1\/status/);
+  assert.match(html,/recheckLicenseOnResume/);
+  assert.match(html,/licenseCheckInProgress/);
+  assert.doesNotMatch(html,/lastChecked\|\|0\)\s*>\s*24\s*\*\s*3600000/);
+ }
+});
