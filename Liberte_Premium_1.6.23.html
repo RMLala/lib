@@ -3548,10 +3548,12 @@ async function checkLicense(){
   if(proof.token){
    const local=await verifyLicense(proof);
    if(local.valid){
+    if(proof.revoked){licenseAccessActive=false;cloudToken='';cloudTokenExpiresAt=0;updateCloudButtons?.();setLicenseGate(true);if(licenseStatus())licenseStatus().textContent='Cette licence a été révoquée. Réactive ton accès pour continuer.';return;}
     if(navigator.onLine){
      try{
       const result=await licenseFetch('/v1/status',{productId:local.claims.app,token:proof.token,installationId});
       if(!result.active){
+       proof.revoked=true;saveLicense(proof);
        licenseAccessActive=false;cloudToken='';cloudTokenExpiresAt=0;
        updateCloudButtons?.();setLicenseGate(true);
        if(licenseStatus())licenseStatus().textContent=result.error||'Licence inactive ou révoquée. Réactive ton accès.';
@@ -3560,6 +3562,7 @@ async function checkLicense(){
       proof.lastChecked=Date.now();saveLicense(proof);
      }catch(error){
       if([401,403,404].includes(error.status)){
+       proof.revoked=true;saveLicense(proof);
        licenseAccessActive=false;cloudToken='';cloudTokenExpiresAt=0;
        updateCloudButtons?.();setLicenseGate(true);
        if(licenseStatus())licenseStatus().textContent=error.message||'Licence inactive ou révoquée. Réactive ton accès.';
