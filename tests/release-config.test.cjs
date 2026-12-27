@@ -15,6 +15,6 @@ test('Release delivery is restricted to signed API29; Debug and API23 artifacts 
   assert(workflow.includes('pull_request:\n    branches: [main]'), 'Missing PR trigger on main');
   assert(workflow.includes("if: github.event_name != 'pull_request'"), 'Release signing must skip PRs');
   for (const secret of ['KEYSTORE_BASE64','KEYSTORE_PASSWORD','KEY_ALIAS','KEY_PASSWORD']) {
-    assert(workflow.includes(secret), `Missing ${secret}`);
+    assert(workflow.includes(secret), 'Missing ' + secret);
   }
 });

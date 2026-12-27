@@ -9,45 +9,45 @@ const htmlPaths=['Liberte_Premium_1.6.23.html','www/index.html','android/app/src
 test('Liberté V3: all three published HTML variants contain the actual app and support', () => {
   for(const p of htmlPaths){
     const html=read(p);
-    assert.ok(html.length>10000,`${p}: application HTML missing or truncated`);
-    assert.match(html,/appforgeAboutSupport/,`${p}: About & Support missing`);
-    assert.match(html,/AppForge Studio/,`${p}: branding missing`);
-    assert.match(html,/Made in Madagascar/,`${p}: origin missing`);
-    assert.match(html,/lalainaadclick@gmail\\.com/,`${p}: support email missing`);
-    assert.doesNotMatch(html,/id=["']version-history["']/i,`${p}: forbidden version-history section`);
-    assert.doesNotMatch(html,/manifest\\.webmanifest|serviceWorker\\.register/i,`${p}: PWA output is not part of Liberté delivery`);
+    assert.ok(html.length>10000,p+': application HTML missing or truncated');
+    assert.match(html,/appforgeAboutSupport/,p+': About & Support missing');
+    assert.match(html,/AppForge Studio/,p+': branding missing');
+    assert.match(html,/Made in Madagascar/,p+': origin missing');
+    assert.match(html,/lalainaadclick@gmail\.com/,p+': support email missing');
+    assert.doesNotMatch(html,/id=["']version-history["']/i,p+': forbidden version-history section');
+    assert.doesNotMatch(html,/manifest\.webmanifest|serviceWorker\.register/i,p+': PWA output is not part of Liberté delivery');
   }
 });
 test('Liberté V3: native biometric methods and PIN fallback semantics remain present', () => {
   const java=read('native/android/LibertyDevicePlugin.java');
   const html=read('www/index.html');
-  assert.match(java,/void biometricAvailability\\(PluginCall call\\)/);
-  assert.match(java,/void authenticateBiometric\\(PluginCall call\\)/);
+  assert.match(java,/void biometricAvailability\(PluginCall call\)/);
+  assert.match(java,/void authenticateBiometric\(PluginCall call\)/);
   assert.match(java,/BIOMETRIC_WEAK/);
   assert.match(java,/Utiliser le PIN/);
   assert.match(java,/FragmentActivity/);
-  assert.match(java,/isFinishing\\(\\) \\|\\| fragmentActivity\\.isDestroyed\\(\\)/);
-  assert.match(java,/Lifecycle\\.State\\.STARTED/);
-  assert.match(java,/startBiometricAuthentication\\(call, true\\)/);
-  assert.match(html,/nativeCall\\('authenticateBiometric'/);
+  assert.match(java,/isFinishing\(\) \|\| fragmentActivity\.isDestroyed\(\)/);
+  assert.match(java,/Lifecycle\.State\.STARTED/);
+  assert.match(java,/startBiometricAuthentication\(call, true\)/);
+  assert.match(html,/nativeCall\('authenticateBiometric'/);
 });
 test('Liberté Cloud sync uses a license token without client account fields',()=>{
   const html=read('www/index.html');
   assert.match(html,/licenseAccessActive=true/);
-  assert.match(html,/\\/v1\\/cloud\\/token/);
-  assert.match(html,/\\/v1\\/cloud\\/snapshot/);
+  assert.match(html,/\/v1\/cloud\/token/);
+  assert.match(html,/\/v1\/cloud\/snapshot/);
   assert.match(html,/cloudTokenExpiresAt/);
   assert.match(html,/afCloudRead/);
-  assert.match(html,/initializeCloud\\(\\)/);
-  assert.doesNotMatch(html,/afCloudEmail|afCloudPassword|afCloudOrg|\\/v1\\/auth\\/login|organizations\\//i);
+  assert.match(html,/initializeCloud\(\)/);
+  assert.doesNotMatch(html,/afCloudEmail|afCloudPassword|afCloudOrg|\/v1\/auth\/login|organizations\//i);
 });
 test('Android Drive backup uses native sharing and file selection, without OAuth',()=>{
   const java=read('native/android/DataExportPlugin.java'),html=read('www/index.html');
-  assert.match(java,/void share\\(PluginCall call\\)/);
-  assert.match(java,/Intent\\.ACTION_SEND/);
-  assert.match(java,/Intent\\.createChooser/);
-  assert.match(java,/void restore\\(PluginCall call\\)/);
-  assert.match(java,/Intent\\.ACTION_OPEN_DOCUMENT/);
+  assert.match(java,/void share\(PluginCall call\)/);
+  assert.match(java,/Intent\.ACTION_SEND/);
+  assert.match(java,/Intent\.createChooser/);
+  assert.match(java,/void restore\(PluginCall call\)/);
+  assert.match(java,/Intent\.ACTION_OPEN_DOCUMENT/);
   assert.match(html,/DataExport','share'/);
   assert.match(html,/DataExport','restore'/);
   assert.match(html,/BACKUP_ENCRYPTED_FORMAT/);
@@ -63,10 +63,10 @@ test('Liberté V3: version, API29-only delivery, 168-hour trial and four-digit P
   assert.ok(!/assembleApi(?:23|29)Debug|liberte-debug-api/i.test(workflow),'Debug APK generation or publication is forbidden');
   for(const p of htmlPaths){
     const html=read(p);
-    assert.match(html,/7 jours \\(168 h\\)/,`${p}: 7-day trial messaging missing`);
-    assert.doesNotMatch(html,/72 h|72-hour trial/i,`${p}: obsolete 72-hour trial messaging remains`);
-    assert.match(html,/Nouveau PIN \\(4 chiffres\\)/,`${p}: four-digit PIN guidance missing`);
-    assert.ok(html.includes('maxlength="4"'),`${p}: new PIN fields must be four digits`);
-    assert.ok(html.includes('!/^\\\\d{4}$/.test(a)'),`${p}: new PIN must be exactly four digits`);
+    assert.match(html,/7 jours \(168 h\)/,p+': 7-day trial messaging missing');
+    assert.doesNotMatch(html,/72 h|72-hour trial/i,p+': obsolete 72-hour trial messaging remains');
+    assert.match(html,/Nouveau PIN \(4 chiffres\)/,p+': four-digit PIN guidance missing');
+    assert.ok(html.includes('maxlength="4"'),p+': new PIN fields must be four digits');
+    assert.ok(html.includes('!/^\\d{4}$/.test(a)'),p+': new PIN must be exactly four digits');
   }
 });
