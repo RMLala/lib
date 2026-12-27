@@ -80,8 +80,8 @@ test('Expired or revoked licence stays locked with data export only and is reval
   assert.match(html,/\/v1\/status/);
   assert.match(html,/recheckLicenseOnResume/);
   assert.match(html,/licenseCheckInProgress/);
-  assert.match(html,/proof\\.revoked/);
-  assert.match(html,/proof\\.revoked=true/);
+  assert.ok(html.includes('proof.revoked'));
+  assert.ok(html.includes('proof.revoked=true'));
   assert.doesNotMatch(html,/lastChecked\|\|0\)\s*>\s*24\s*\*\s*3600000/);
  }
 });
