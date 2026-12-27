@@ -60,5 +60,8 @@ test('Liberté V3: version and Android build variants are configured',()=>{
   const workflow=read('.github/workflows/android-release.yml');
   assert.ok(workflow.includes('assembleApi29Release'),'missing API29 Release build');
   assert.ok(!/assembleApi(?:23|29)Debug|liberte-debug-api/i.test(workflow),'Debug APK generation or publication is forbidden');
-  for(const p of paths){const html=read(p);assert.match(html,/7 jours \(168 h\)/,`${p}: 7-day trial messaging missing`);assert.doesNotMatch(html,/72 h|72-hour trial/i,`${p}: obsolete 72-hour trial messaging remains`);}
+  for(const p of paths){const html=read(p);assert.match(html,/7 jours \(168 h\)/,`${p}: 7-day trial messaging missing`);assert.doesNotMatch(html,/72 h|72-hour trial/i,`${p}: obsolete 72-hour trial messaging remains`);
+    assert.match(html,/Nouveau PIN \\(4 chiffres\\)/,`${p}: four-digit PIN guidance missing`);
+    assert.ok(html.includes('maxlength="4"'),`${p}: new PIN fields must be four digits`);
+    assert.ok(html.includes("if(!/^\\\\d{4}$/.test(a)||a!==b)"),`${p}: new PIN must be exactly four digits`);}
 });
