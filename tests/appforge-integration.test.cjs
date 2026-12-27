@@ -23,6 +23,8 @@ test('Gemini accepts one session-only API key and calls the current Flash model 
 test('License client uses AppForge public routes and preserves a signed offline proof',()=>{
   assert.match(html,/appforge-license-api\.lalainaadclick\.workers\.dev/);
   assert.match(html,/\/v1\/trial/);
+  assert.match(html,/168 h/);
+  assert.doesNotMatch(html,/72 h|72-hour|72h/);
   assert.match(html,/\/v1\/activate/);
   assert.match(html,/\/v1\/status/);
   assert.match(html,/const PRODUCT_ID='LIBERTE'/);
