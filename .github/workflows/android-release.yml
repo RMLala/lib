@@ -32,6 +32,12 @@ jobs:
         run: node --test tests/*.test.cjs
       - name: Synchroniser Android
         run: npm run sync
+      - name: Vérifier la compilation Android API 29 (sans publier d’APK Debug)
+        if: github.event_name == 'pull_request'
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleApi29Debug
       - name: Préparer la clé Release commune
         if: github.event_name != 'pull_request'
         env:
