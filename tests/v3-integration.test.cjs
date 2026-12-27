@@ -58,5 +58,7 @@ test('Liberté V3: version and Android build variants are configured',()=>{
   const pkg=JSON.parse(read('package.json'));
   assert.equal(pkg.version,'1.6.23');
   const workflow=read('.github/workflows/android-release.yml');
-  for(const variant of ['assembleApi23Debug','assembleApi29Debug','assembleApi23Release','assembleApi29Release'])assert.ok(workflow.includes(variant),`missing ${variant}`);
+  assert.match(workflow,/assembleApi29Release/);
+  assert.match(workflow,/liberte-release-api29/);
+  assert.doesNotMatch(workflow,/assembleApi23|assembleApi29Debug|assembleApi23Debug|liberte-debug|liberte-release-api23/);
 });
