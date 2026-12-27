@@ -9,8 +9,11 @@ const workflow = fs.readFileSync(path.join(root, '.github/workflows/android-rele
 test('Release delivery is restricted to signed API29; Debug and API23 artifacts are not published', () => {
   assert.match(gradle, /api29[\s\S]*minSdkVersion 29/);
   assert.match(gradle, /signingConfig signingConfigs\.release/);
-  assert.match(workflow, /assembleApi29Release/);\n  assert.match(workflow, /Compiler Release API29 non signée pour contrôle CI/);
-  assert.match(workflow, /liberte-release-api29/);\n  assert.match(workflow, /--print-certs/);\n  assert.match(workflow, /19:DA:91:12:B3:20:B4:E2:51:3A:8E:E6:42:BE:9B:CD:53:8A:4A:51:74:8A:3F:70:9B:21:A8:43:61:B4:AF:E1/);
+  assert.match(workflow, /assembleApi29Release/);
+  assert.match(workflow, /Compiler Release API29 non signée pour contrôle CI/);
+  assert.match(workflow, /liberte-release-api29/);
+  assert.match(workflow, /--print-certs/);
+  assert.match(workflow, /19:DA:91:12:B3:20:B4:E2:51:3A:8E:E6:42:BE:9B:CD:53:8A:4A:51:74:8A:3F:70:9B:21:A8:43:61:B4:AF:E1/);
   assert.doesNotMatch(workflow, /assembleApi23|assembleApi29Debug|liberte-debug-api|liberte-release-api23/i);
   assert(workflow.includes('pull_request:\n    branches: [main]'), 'Missing PR trigger on main');
   assert(workflow.includes("if: github.event_name != 'pull_request'"), 'Release signing must skip PRs');
