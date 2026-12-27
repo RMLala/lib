@@ -52,7 +52,7 @@ public class LibertySpeechPlugin extends Plugin {
      for(PluginCall call:calls)call.reject("Aucun moteur vocal disponible. Activez la synthèse vocale dans les réglages Android.");
      return;
     }
-    for(Runnable action:actions){try{action.run();}catch(Exception e){/* Individual PluginCall handlers report their own failures. */}}
+    for(int index=0;index<actions.size();index++){try{actions.get(index).run();}catch(Exception e){calls.get(index).reject("La synthèse vocale n’a pas pu exécuter cette demande.",e);}}
    }));
    if(engine==null)throw new IllegalStateException("TextToSpeech indisponible");
    engine.setOnUtteranceProgressListener(new UtteranceProgressListener(){
@@ -82,7 +82,8 @@ public class LibertySpeechPlugin extends Plugin {
     i.setAction(LibertyAudioService.ACTION_TTS_START);
     if(android.os.Build.VERSION.SDK_INT>=26)getContext().startForegroundService(i);else getContext().startService(i);
    }else{
-    getContext().stopService(i);
+    i.setAction(LibertyAudioService.ACTION_TTS_STOP);
+    if(android.os.Build.VERSION.SDK_INT>=26)getContext().startForegroundService(i);else getContext().startService(i);
    }
   }catch(Exception ignored){ }
  }
