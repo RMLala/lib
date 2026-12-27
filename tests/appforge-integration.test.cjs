@@ -27,6 +27,9 @@ test('License client uses AppForge public routes and preserves a signed offline 
   assert.doesNotMatch(html,/72 h|72-hour|72h/);
   assert.match(html,/\/v1\/activate/);
   assert.match(html,/\/v1\/status/);
+  assert.match(html,/document\.addEventListener\('visibilitychange',checkLicenseOnResume\)/);
+  assert.match(html,/window\.addEventListener\('pageshow',checkLicenseOnResume\)/);
+  assert.match(html,/if\(navigator\.onLine\)\{try\{const r=await licenseFetch\('\/v1\/status'/);
   assert.match(html,/const PRODUCT_ID='LIBERTE'/);
   assert.ok(html.includes("![PRODUCT_ID,'LIBERTE-V1'].includes(claims.app)"));
   assert.match(html,/crypto\.subtle\.verify/);
