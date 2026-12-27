@@ -71,5 +71,5 @@ test('Android speech engine initializes lazily and callbacks are lifecycle-safe'
  assert.match(nativeSpeech,/private void initializeEngine\(\)/);
  assert.match(nativeSpeech,/new TextToSpeech\(getContext\(\)\.getApplicationContext\(\)/);
  assert.match(nativeSpeech,/mainHandler\.removeCallbacksAndMessages\(null\)/);
- assert.match(nativeSpeech,/stopService\(i\)/);
+ assert.match(nativeSpeech,/ACTION_TTS_STOP/);
 });

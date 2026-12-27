@@ -83,7 +83,7 @@ public class LibertySpeechPlugin extends Plugin {
     if(android.os.Build.VERSION.SDK_INT>=26)getContext().startForegroundService(i);else getContext().startService(i);
    }else{
     i.setAction(LibertyAudioService.ACTION_TTS_STOP);
-    if(android.os.Build.VERSION.SDK_INT>=26)getContext().startForegroundService(i);else getContext().startService(i);
+    getContext().startService(i);
    }
   }catch(Exception ignored){ }
  }
