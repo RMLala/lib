@@ -58,7 +58,9 @@ test('Liberté V3: version and Android build variants are configured',()=>{
   const pkg=JSON.parse(read('package.json'));
   assert.equal(pkg.version,'1.6.23');
   const workflow=read('.github/workflows/android-release.yml');
+  assert.match(workflow,/assembleApi29Debug/);
   assert.match(workflow,/assembleApi29Release/);
   assert.match(workflow,/liberte-release-api29/);
-  assert.doesNotMatch(workflow,/assembleApi23|assembleApi29Debug|assembleApi23Debug|liberte-debug|liberte-release-api23/);
+  assert.doesNotMatch(workflow,/assembleApi23|assembleApi23Debug|assembleApi23Release|liberte-debug|liberte-release-api23/);
+  assert.doesNotMatch(workflow,/name: Publier APK Debug/);
 });
