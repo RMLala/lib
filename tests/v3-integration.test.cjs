@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname,'..');
 const read = p => fs.readFileSync(path.join(root,p),'utf8');
-const htmlPaths=['Liberte_Premium_1.6.23.html','www/index.html','android/app/src/main/assets/public/index.html'];
+const htmlPaths=['Liberte_Premium_1.6.24.html','www/index.html','android/app/src/main/assets/public/index.html'];
 
 test('Liberté V3: all three published HTML variants contain the actual app and support', () => {
   for(const p of htmlPaths){
@@ -56,7 +56,7 @@ test('Android Drive backup uses native sharing and file selection, without OAuth
 });
 test('Liberté V3: version, API29-only delivery, 168-hour trial and four-digit PIN are configured',()=>{
   const pkg=JSON.parse(read('package.json'));
-  assert.equal(pkg.version,'1.6.23');
+  assert.equal(pkg.version,'1.6.24');
   assert.equal(pkg.androidVersionCode,2026122701);
   const workflow=read('.github/workflows/android-release.yml');
   assert.ok(workflow.includes('assembleApi29Release'),'missing API29 Release build');
@@ -82,6 +82,10 @@ test('Expired or revoked licence stays locked with data export only and is reval
   assert.match(html,/licenseCheckInProgress/);
   assert.ok(html.includes('proof.revoked'));
   assert.ok(html.includes('proof.revoked=true'));
+  assert.ok(html.includes('offlineGraceValid'));
+  assert.ok(html.includes('serverUnavailable'));
+  assert.match(html,/48\*60\*60\*1000/);
+  assert.match(html,/tolérance hors ligne de 48 heures/);
   assert.doesNotMatch(html,/lastChecked\|\|0\)\s*>\s*24\s*\*\s*3600000/);
  }
 });
