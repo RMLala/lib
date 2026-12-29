@@ -21,6 +21,6 @@ test('Collapse controls are compact plus/minus buttons and navigation labels are
   assert.match(html,/bottom-toolbar \.shortcut-label/);
 });
 test('Release version is API29-only and advances monotonically',()=>{
-  assert.match(gradle,/versionName "1\.6\.23"/);
-  assert.match(gradle,/versionCode 2026122701/);
+  assert.match(gradle,/versionName "1\.6\.24"/);
+  assert.match(gradle,/versionCode 2026122901/);
 });
