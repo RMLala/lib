@@ -40,7 +40,7 @@ jobs:
           ./gradlew assembleApi29Release
 
   release-api29:
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     needs: validate
     runs-on: ubuntu-latest
     steps:

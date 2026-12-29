@@ -73,3 +73,13 @@ test('Android speech engine initializes lazily and callbacks are lifecycle-safe'
  assert.match(nativeSpeech,/mainHandler\.removeCallbacksAndMessages\(null\)/);
  assert.match(nativeSpeech,/ACTION_TTS_STOP/);
 });
+
+test('Android TTS does not initialize during application startup',()=>{
+ const html=fs.readFileSync(path.join(root,'www/index.html'),'utf8');
+ assert.match(nativeSpeech,/private volatile boolean destroyed=false/);
+ assert.match(nativeSpeech,/@Override public void load\(\) \{ \}/);
+ assert.match(html,/loadVoices\(\)/);
+ assert.match(html,/sel\.addEventListener\('focus',[\s\S]*?loadVoices/);
+ assert.match(html,/function openReader\([\s\S]*?loadVoices/);
+ assert.doesNotMatch(html,/function load\(\)\{plugin\.voices\(\)[\s\S]*?\}load\(\);/);
+});

@@ -15,7 +15,8 @@ import java.util.Locale;
 @CapacitorPlugin(name="LibertySpeech")
 public class LibertySpeechPlugin extends Plugin {
  private TextToSpeech engine;
- private boolean ready=false, failed=false, initializing=false, paused=false, destroyed=false;
+ private boolean ready=false, failed=false, initializing=false, paused=false;
+ private volatile boolean destroyed=false;
  private String text="", active="";
  private int offset=0, base=0, end=0, serial=0;
  private final Handler mainHandler=new Handler(Looper.getMainLooper());
@@ -62,7 +63,8 @@ public class LibertySpeechPlugin extends Plugin {
     @Override public void onRangeStart(String id,int start,int finish,int frame){onUi(()->{if(id.equals(active)&&!paused){offset=base+start;event("boundary",offset,"");}});}
    });
   }catch(Exception e){
-   initializing=false;failed=true;
+   initializing=false;failed=true;ready=false;
+   if(engine!=null){try{engine.stop();engine.shutdown();}catch(Exception ignored){}engine=null;}
    List<PluginCall> calls=new ArrayList<>(pendingCalls);pendingCalls.clear();pendingActions.clear();
    for(PluginCall call:calls)call.reject("Impossible d’initialiser la synthèse vocale sur cet appareil.");
   }
