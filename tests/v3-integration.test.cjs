@@ -57,7 +57,7 @@ test('Android Drive backup uses native sharing and file selection, without OAuth
 test('Liberté V3: version, API29-only delivery, 168-hour trial and four-digit PIN are configured',()=>{
   const pkg=JSON.parse(read('package.json'));
   assert.equal(pkg.version,'1.6.24');
-  assert.equal(pkg.androidVersionCode,2026122701);
+  assert.equal(pkg.androidVersionCode,2026122901);
   const workflow=read('.github/workflows/android-release.yml');
   assert.ok(workflow.includes('assembleApi29Release'),'missing API29 Release build');
   assert.ok(!/assembleApi(?:23|29)Debug|liberte-debug-api/i.test(workflow),'Debug APK generation or publication is forbidden');
