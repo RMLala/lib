@@ -76,6 +76,7 @@ test('Android speech engine initializes lazily and callbacks are lifecycle-safe'
 
 test('Android TTS does not initialize during application startup',()=>{
  const html=fs.readFileSync(path.join(root,'www/index.html'),'utf8');
+ const nativeSpeech=fs.readFileSync(path.join(root,'native/android/LibertySpeechPlugin.java'),'utf8');
  assert.match(nativeSpeech,/private volatile boolean destroyed=false/);
  assert.match(nativeSpeech,/@Override public void load\(\) \{ \}/);
  assert.match(html,/loadVoices\(\)/);
