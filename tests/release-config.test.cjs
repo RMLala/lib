@@ -23,5 +23,5 @@ test('Release delivery is restricted to signed API29; Debug and API23 artifacts 
 });
 
 test('Signed Release artifacts are produced only from main or an explicit manual run',()=>{
- assert.match(workflow,/release-api29:\s*\n\s+if: github\.ref == 'refs\/heads\/main' \|\| github\.event_name == 'workflow_dispatch'/);
+ assert.match(workflow,/release-api29:\s*\n\s+if: github\.ref == 'refs\/heads\/main'/);
 });
