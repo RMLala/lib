@@ -1,0 +1,32 @@
+name: Liberté — archive projet source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/source-archive.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Créer l'archive source
+        run: |
+          set -euo pipefail
+          git archive --format=zip --prefix=Liberté-1.6.24/ HEAD -o Liberté-1.6.24-source.zip
+          test -s Liberté-1.6.24-source.zip
+      - name: Publier le projet source
+        uses: actions/upload-artifact@v4
+        with:
+          name: liberte-source-project
+          path: Liberté-1.6.24-source.zip
+          if-no-files-found: error
+          retention-days: 90
