@@ -91,7 +91,8 @@ jobs:
           CERT_INFO="$("$APKSIGNER" verify --verbose --print-certs "$APK")"
           printf '%s\n' "$CERT_INFO"
           EXPECTED_SHA256="19:DA:91:12:B3:20:B4:E2:51:3A:8E:E6:42:BE:9B:CD:53:8A:4A:51:74:8A:3F:70:9B:21:A8:43:61:B4:AF:E1"
-          printf '%s\n' "$CERT_INFO" | grep -F "$EXPECTED_SHA256" >/dev/null || (echo 'Empreinte du certificat différente de la clé Liberté existante.' && exit 1)
+          EXPECTED_HEX="$(printf '%s' "$EXPECTED_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          printf '%s\n' "$CERT_INFO" | tr -d ':' | tr '[:upper:]' '[:lower:]' | grep -F "$EXPECTED_HEX" >/dev/null || (echo 'Empreinte du certificat différente de la clé Liberté existante.' && exit 1)
       - name: Publier uniquement l'APK Release signée API29
         uses: actions/upload-artifact@v4
         with:
