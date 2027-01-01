@@ -103,10 +103,16 @@ public class LibertyDevicePlugin extends Plugin {
         if (activity == null) { call.reject("Service d’impression indisponible."); return; }
         activity.runOnUiThread(() -> {
             try {
+                for (WebView oldView : printWebViews) {
+                    try { oldView.destroy(); } catch (Exception ignored) { }
+                }
+                printWebViews.clear();
                 WebView printView = new WebView(getContext());
                 printWebViews.add(printView);
+                final java.util.concurrent.atomic.AtomicBoolean printed = new java.util.concurrent.atomic.AtomicBoolean(false);
                 printView.setWebViewClient(new WebViewClient() {
                     @Override public void onPageFinished(WebView view, String url) {
+                        if (!printed.compareAndSet(false, true)) return;
                         try {
                             PrintManager manager = (PrintManager) getContext().getSystemService(android.content.Context.PRINT_SERVICE);
                             if (manager == null) { call.reject("Service d’impression indisponible."); return; }
@@ -175,8 +181,10 @@ public class LibertyDevicePlugin extends Plugin {
                 BiometricPrompt.PromptInfo.Builder promptInfo = new BiometricPrompt.PromptInfo.Builder()
                     .setTitle(malagasy ? "Sokafy ny Liberté" : "Déverrouiller Liberté")
                     .setSubtitle(malagasy ? "Hamafiso ny biometrika" : "Biométrie prioritaire ; PIN Liberté en secours")
-                    .setAllowedAuthenticators(allowed);
-                if (allowPinButton) promptInfo.setNegativeButtonText(malagasy ? "Ampiasao PIN" : "Utiliser le PIN");
+                    .setAllowedAuthenticators(allowed)
+                    .setNegativeButtonText(allowPinButton
+                        ? (malagasy ? "Ampiasao PIN" : "Utiliser le PIN")
+                        : (malagasy ? "Ajanony" : "Annuler"));
                 prompt.authenticate(promptInfo.build());
             } catch (Exception e) { authenticating = false; call.reject("Authentification indisponible.", e); }
         });

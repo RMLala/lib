@@ -58,5 +58,6 @@
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
 
 
+
 <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
 </manifest>

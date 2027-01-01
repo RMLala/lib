@@ -31,6 +31,10 @@ public class LibertyBackgroundAudioPlugin extends Plugin {
     @PluginMethod public void resume(PluginCall call) { command(call, LibertyAudioService.ACTION_RESUME); }
     @PluginMethod public void stop(PluginCall call) { command(call, LibertyAudioService.ACTION_STOP); }
     private void command(PluginCall call, String action) {
+        if (!LibertyAudioService.isRunning && (LibertyAudioService.ACTION_PAUSE.equals(action) || LibertyAudioService.ACTION_STOP.equals(action))) {
+            call.resolve();
+            return;
+        }
         try { Intent i = new Intent(getContext(), LibertyAudioService.class); i.setAction(action); getContext().startService(i); call.resolve(); }
         catch (Exception e) { call.reject("Commande audio indisponible.", e); }
     }

@@ -84,3 +84,14 @@ test('Android TTS does not initialize during application startup',()=>{
  assert.match(html,/function openReader\([\s\S]*?loadVoices/);
  assert.doesNotMatch(html,/function load\(\)\{plugin\.voices\(\)[\s\S]*?\}load\(\);/);
 });
+
+test('API29 native plugins guard BiometricPrompt negative text, printHtml, and audio service lifecycle',()=>{
+  const service=fs.readFileSync(path.join(root,'native/android/LibertyAudioService.java'),'utf8');
+  const bgAudio=fs.readFileSync(path.join(root,'native/android/LibertyBackgroundAudioPlugin.java'),'utf8');
+  assert.match(nativePlugin,/AtomicBoolean printed/);
+  assert.match(nativePlugin,/\.setNegativeButtonText\(allowPinButton/);
+  assert.match(service,/android\.R\.drawable\.ic_media_play/);
+  assert.match(service,/public static volatile boolean isRunning=false;/);
+  assert.match(service,/if\(player==null\)\{speechOnly=true;/);
+  assert.match(bgAudio,/!LibertyAudioService\.isRunning/);
+});

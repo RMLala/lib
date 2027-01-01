@@ -89,3 +89,13 @@ test('Expired or revoked licence stays locked with data export only and is reval
   assert.doesNotMatch(html,/lastChecked\|\|0\)\s*>\s*24\s*\*\s*3600000/);
  }
 });
+
+test('License gate purchase button and biometric error feedback work without ReferenceError or hidden status',()=>{
+ for(const p of htmlPaths){
+  const html=read(p);
+  assert.match(html,/function openLicenseRequest\(value\)[\s\S]*function setLicenseGate\(show\)/,p+': openLicenseRequest must be defined before setLicenseGate');
+  assert.doesNotMatch(html,/accent-color:var\(--accent\)/,p+': undefined --accent CSS variable');
+  assert.match(html,/document\.getElementById\('biometricStatus'\)\.textContent=statusMsg/,p+': biometric failure must update #biometricStatus');
+ }
+});
+
